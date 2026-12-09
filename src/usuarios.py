@@ -47,7 +47,12 @@ def obtener_usuario(usuario_id: int):
         Response: JSON del usuario (id, nombre) si existe; 200.
         Si no existe: JSON con error y código 404.
     """
-    return jsonify({"error": "No implementado"}), 501
+    for usuario in USUARIOS:
+        #NOTA: importante no confundir "id" con id, el ultimo busca una funcion de python
+        if usuario.get("id") == usuario_id:
+            return jsonify(usuario), 200
+    return jsonify({"error": "Usuario no encontrado"}), 404
+
 
 
 def crear_usuario():
@@ -86,6 +91,8 @@ def actualizar_usuario(usuario_id: int):
     Returns:
         Response: JSON del usuario actualizado y 200; 404 si no existe, 400 si body inválido.
     """
+    
+
     return jsonify({"error": "No implementado"}), 501
 
 
