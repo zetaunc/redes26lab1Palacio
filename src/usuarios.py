@@ -29,12 +29,12 @@ from .store import USUARIOS, LISTAS_JUEGOS, next_usuario_id, _persist_listas, _p
 
 def listar_usuarios():
     """Lista todos los usuarios registrados.
-
+    
     Returns:
         Response: JSON con la lista de usuarios (cada uno con id y nombre).
         Código 200.
     """
-    return jsonify({"error": "No implementado"}), 501
+    return jsonify(USUARIOS), 200
 
 
 def obtener_usuario(usuario_id: int):
