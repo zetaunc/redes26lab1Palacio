@@ -114,6 +114,7 @@ def actualizar_usuario(usuario_id: int):
     if "nombre" in request.json:    
         nuevo_nombre = request.json["nombre"]
         usuario_actual["nombre"] = nuevo_nombre
+        _persist_usuarios()
     
     return jsonify(usuario_actual), 200
 
