@@ -91,9 +91,25 @@ def actualizar_usuario(usuario_id: int):
     Returns:
         Response: JSON del usuario actualizado y 200; 404 si no existe, 400 si body inválido.
     """
-    
 
-    return jsonify({"error": "No implementado"}), 501
+    #QUEDA PENDIENTE LA RESPUESTA 401
+
+    if not request.json or usuario_id == None:
+        return jsonify({"error": "Datos inválidos: se requiere id"}), 400
+    usuario_actual = None
+    for usuario in USUARIOS:
+        if usuario.get("id") == usuario_id:
+            usuario_actual = usuario
+            break 
+
+    if usuario_actual == None:
+        return jsonify({"error": "Usuario no encontrado"}), 404
+
+    if "nombre" in request.json:    
+        nuevo_nombre = request.json["nombre"]
+        usuario_actual["nombre"] = nuevo_nombre
+    
+    return jsonify(usuario), 200
 
 
 def eliminar_usuario(usuario_id: int):
