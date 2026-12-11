@@ -27,6 +27,15 @@ from flask import request, jsonify
 from .store import USUARIOS, LISTAS_JUEGOS, next_usuario_id, _persist_listas, _persist_usuarios
 
 
+def _buscar_usuario(id):
+    usuario_encontrado = None
+    for usuario in USUARIOS:
+        #NOTA: importante no confundir "id" con id, el ultimo busca una funcion de python
+        if usuario.get("id") == id:
+            usuario_encontrado = usuario
+            break
+    return usuario_encontrado
+
 def listar_usuarios():
     """Lista todos los usuarios registrados.
     
@@ -47,11 +56,11 @@ def obtener_usuario(usuario_id: int):
         Response: JSON del usuario (id, nombre) si existe; 200.
         Si no existe: JSON con error y código 404.
     """
-    for usuario in USUARIOS:
-        #NOTA: importante no confundir "id" con id, el ultimo busca una funcion de python
-        if usuario.get("id") == usuario_id:
-            return jsonify(usuario), 200
-    return jsonify({"error": "Usuario no encontrado"}), 404
+    usuario = _buscar_usuario(usuario_id)
+    if usuario == None:
+        return jsonify({"error": "Usuario no encontrado"}), 404
+    return jsonify(usuario), 200
+    
 
 
 
@@ -96,11 +105,8 @@ def actualizar_usuario(usuario_id: int):
 
     if not request.json or usuario_id == None:
         return jsonify({"error": "Datos inválidos: se requiere id"}), 400
-    usuario_actual = None
-    for usuario in USUARIOS:
-        if usuario.get("id") == usuario_id:
-            usuario_actual = usuario
-            break 
+
+    usuario_actual = _buscar_usuario(usuario_id)
 
     if usuario_actual == None:
         return jsonify({"error": "Usuario no encontrado"}), 404
@@ -109,7 +115,7 @@ def actualizar_usuario(usuario_id: int):
         nuevo_nombre = request.json["nombre"]
         usuario_actual["nombre"] = nuevo_nombre
     
-    return jsonify(usuario), 200
+    return jsonify(usuario_actual), 200
 
 
 def eliminar_usuario(usuario_id: int):
