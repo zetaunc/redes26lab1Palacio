@@ -128,4 +128,14 @@ def eliminar_usuario(usuario_id: int):
     Returns:
         Response: JSON con mensaje de éxito y 200; 404 si el usuario no existe.
     """
-    return jsonify({"error": "No implementado"}), 501
+    #QUEDA PENDIENTE LA RESPUESTA 401
+    usuario = _buscar_usuario(usuario_id)
+    if usuario == None:
+        return jsonify({"error": "Usuario no encontrado"}), 404
+    
+    USUARIOS.remove(usuario)
+    for id in list(LISTAS_JUEGOS):
+        if usuario_id == id:
+            del LISTAS_JUEGOS[id]
+
+    return jsonify({"mensaje": "Usuario eliminado correctamente"}), 200
