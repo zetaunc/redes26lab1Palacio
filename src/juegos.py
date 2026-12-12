@@ -32,6 +32,7 @@ from flask import request, jsonify
 from .store import USUARIOS, LISTAS_JUEGOS, CATALOGO_JUEGOS, _persist_listas
 from . import wikidata
 from . import filtros
+from .usuarios import _buscar_usuario
 
 
 def _lista_usuario(usuario_id: int):
@@ -44,7 +45,15 @@ def _lista_usuario(usuario_id: int):
         Lista de ítems (dict con juego_id, tengo, quiero, jugado, me_gusta, fecha_agregado)
         o None si el usuario no existe.
     """
-    return None
+    usuario = _buscar_usuario(usuario_id) 
+
+    if usuario == None:
+        return None
+    lista = []
+    for id in list(LISTAS_JUEGOS):
+        if usuario_id == id:
+            lista.append(id)
+    return lista
 
 
 def _enriquecer_item(item: dict) -> dict | None:
@@ -87,7 +96,11 @@ def listar_juegos_usuario(usuario_id: int):
         Response: JSON con lista de juegos (cada uno con id, nombre, flags, etc.) y 200;
         404 si el usuario no existe.
     """
-    return jsonify({"error": "No implementado"}), 501
+
+    lista = _lista_usuario(usuario_id)
+    if lista == None:
+        return jsonify({"error": "usuario no encontrado"}), 404
+    return jsonify(lista), 200
 
 
 def _validar_body_agregar_juego():
