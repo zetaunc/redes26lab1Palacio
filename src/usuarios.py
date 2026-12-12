@@ -134,8 +134,10 @@ def eliminar_usuario(usuario_id: int):
         return jsonify({"error": "Usuario no encontrado"}), 404
     
     USUARIOS.remove(usuario)
+    _persist_usuarios()
     for id in list(LISTAS_JUEGOS):
         if usuario_id == id:
             del LISTAS_JUEGOS[id]
+            _persist_listas()
 
     return jsonify({"mensaje": "Usuario eliminado correctamente"}), 200
