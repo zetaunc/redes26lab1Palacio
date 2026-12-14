@@ -148,7 +148,29 @@ def agregar_juego_usuario(usuario_id: int):
         Response: JSON del ítem creado (enriquecido) y 201; 400 si falta campo, 404 si usuario
         o juego no existe, 409 si el juego ya está en la lista.
     """
-    return jsonify({"error": "No implementado"}), 501
+    _validar_body_agregar_juego()
+    
+
+    juego_id = request.json["juego_id"]
+    lista_item = _lista_y_existente(usuario_id,juego_id)
+    lista = lista_item[0]
+    juego = lista_item[1]
+    if juego != None:
+        return jsonify({"error": "El juego ya existe"}), 409
+    if lista == None:
+        return jsonify({"error": "usuario no encontrado"}), 404
+    
+    juego_enriquecido = _enriquecer_item(juego)
+    if juego_enriquecido == None:
+        pass #BUSCAR EN WIKIMEDIA
+
+    for key in ("tengo", "quiero", "jugado", "me_gusta"):
+        juego_enriquecido[key] = request.json[key] 
+    lista.append(nuevo_juego)
+    _persist_listas()
+        
+
+    return jsonify(juego_enriquecido), 201
 
 
 def actualizar_juego_usuario(usuario_id: int, juego_id: str):
