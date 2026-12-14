@@ -45,8 +45,15 @@ def _lista_usuario(usuario_id: int):
         Lista de ítems (dict con juego_id, tengo, quiero, jugado, me_gusta, fecha_agregado)
         o None si el usuario no existe.
     """
-
-    return LISTAS_JUEGOS[usuario_id]
+    if _buscar_usuario(usuario_id) == None:
+        return None
+    else:
+        try:
+            juegos_usuario = LISTAS_JUEGOS[usuario_id]
+        except:
+            LISTAS_JUEGOS[usuario_id] = []
+            juegos_usuario = LISTAS_JUEGOS[usuario_id]
+        return LISTAS_JUEGOS[usuario_id]
 
 
 def _enriquecer_item(item: dict) -> dict | None:
@@ -93,6 +100,7 @@ def listar_juegos_usuario(usuario_id: int):
     lista = _lista_usuario(usuario_id)
     if lista == None:
         return jsonify({"error": "usuario no encontrado"}), 404
+    
     return jsonify(lista), 200
 
 
