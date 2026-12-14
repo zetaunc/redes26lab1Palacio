@@ -35,6 +35,7 @@ from . import filtros
 from .usuarios import _buscar_usuario
 
 
+
 def _lista_usuario(usuario_id: int):
     """Devuelve la lista de ítems del usuario o None si el usuario no existe.
 
@@ -53,7 +54,7 @@ def _lista_usuario(usuario_id: int):
         except:
             LISTAS_JUEGOS[usuario_id] = []
             juegos_usuario = LISTAS_JUEGOS[usuario_id]
-        return LISTAS_JUEGOS[usuario_id]
+        return juegos_usuario
 
 
 def _enriquecer_item(item: dict) -> dict | None:
@@ -96,12 +97,23 @@ def listar_juegos_usuario(usuario_id: int):
         Response: JSON con lista de juegos (cada uno con id, nombre, flags, etc.) y 200;
         404 si el usuario no existe.
     """
-
+    respuesta = []
     lista = _lista_usuario(usuario_id)
     if lista == None:
         return jsonify({"error": "usuario no encontrado"}), 404
+    for juego in lista:
+        respuesta.append(_enriquecer_item(juego))
     
-    return jsonify(lista), 200
+    req = {"genero": request.args.get("genero"), 
+            "ordenar": request.args.get("ordenar") , 
+            "orden": request.args.get("orden")}
+    
+
+    respuesta = filtros.filtrar_y_ordenar(respuesta,genero=req["genero"], 
+                                  ordenar=req["ordenar"], 
+                                  orden=req["orden"],
+                                  ordenes_validos=filtros.ORDEN_VALIDOS_LISTA)
+    return jsonify(respuesta), 200
 
 
 def _validar_body_agregar_juego():
