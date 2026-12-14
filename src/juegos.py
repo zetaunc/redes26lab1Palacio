@@ -45,15 +45,8 @@ def _lista_usuario(usuario_id: int):
         Lista de ítems (dict con juego_id, tengo, quiero, jugado, me_gusta, fecha_agregado)
         o None si el usuario no existe.
     """
-    usuario = _buscar_usuario(usuario_id) 
 
-    if usuario == None:
-        return None
-    lista = []
-    for id in list(LISTAS_JUEGOS):
-        if usuario_id == id:
-            lista.append(id)
-    return lista
+    return LISTAS_JUEGOS[usuario_id]
 
 
 def _enriquecer_item(item: dict) -> dict | None:
@@ -169,7 +162,6 @@ def agregar_juego_usuario(usuario_id: int):
     lista.append(nuevo_juego)
     _persist_listas()
         
-
     return jsonify(juego_enriquecido), 201
 
 
