@@ -219,12 +219,22 @@ def _filtrar_ids_videojuegos(ids: list[str]) -> list[str] | None:
         Lista de ids que son videojuegos; None si falla la API; [] si ninguno.
     """
     
-    #FALTA MANEJAR EL CASO EN QUE FALLE LA API ??
+    data = _request({
+            "action": "wgetentities",
+            "ids": "|".join(ids),
+            "props": "claims"
+        })
+    
+    if "entities" not in data:
+        return None
 
+    entities = data["entities"]
     games_ids = []
+
     for each_id in ids:
-        if each_id == "Q7889":
-            games_ids.append(each_id)
+        entity = entities.get(each_id)
+        if _es_videojuego(entity):
+            games_ids.apend(each_id)
     return games_ids
 
 
