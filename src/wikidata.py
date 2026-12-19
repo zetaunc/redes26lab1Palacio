@@ -103,6 +103,9 @@ def _obtener_labels(qids: list[str]) -> dict[str, str]:
     Returns:
         Dict qid -> valor del label (string).
     """
+    for qid in qids:
+        _request
+
     return {}
 
 
@@ -187,7 +190,7 @@ def _es_videojuego(ent: dict) -> bool:
     Returns:
         True si es videojuego, False si no.
     """
-    p31_id = _claim_value_id(ent["claims"],"P31")
+    p31_id = _claim_value_id(ent.get("claims"),"P31")
     if p31_id == "":
       return False
     else:
@@ -215,6 +218,9 @@ def _filtrar_ids_videojuegos(ids: list[str]) -> list[str] | None:
     Returns:
         Lista de ids que son videojuegos; None si falla la API; [] si ninguno.
     """
+    
+    #FALTA MANEJAR EL CASO EN QUE FALLE LA API ??
+
     games_ids = []
     for each_id in ids:
         if each_id == "Q7889":
