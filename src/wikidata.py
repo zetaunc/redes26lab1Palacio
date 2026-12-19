@@ -59,7 +59,22 @@ def _request(params: dict) -> dict | None:
     Returns:
         Dict con la respuesta JSON; None si hay error de red, timeout o JSON inválido.
     """
-    return None
+    all_params = {**params, "format":"json"}
+    headers = {"User-Agent": _get_user_agent()}
+
+    try:
+        resp =requests.get(
+            WIKIDATA_BASE, 
+            params=all_params, 
+            headers=headers, 
+            timeout= WIKIDATA_TIMEOUT
+        ) 
+        resp.raise_for_status()
+        data = resp.json()
+
+    except (requests.RequestException,ValueError):
+        return None
+    return data
 
 
 def _extraer_fecha(time_value: str) -> str:
@@ -326,4 +341,6 @@ def obtener_juego_endpoint(juego_id: str):
     Returns:
         Response: JSON del juego y 200; 404 si no encontrado o falla la API.
     """
+   
+
     return jsonify({"error": "No implementado"}), 501
