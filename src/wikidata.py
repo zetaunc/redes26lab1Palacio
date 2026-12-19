@@ -187,11 +187,11 @@ def _es_videojuego(ent: dict) -> bool:
     Returns:
         True si es videojuego, False si no.
     """
-    id = _claim_value_id(ent["claims"],"P31")
-    if id == "":
+    p31_id = _claim_value_id(ent["claims"],"P31")
+    if p31_id == "":
       return False
     else:
-      return (id == VIDEO_GAME_QID)
+      return (p31_id == VIDEO_GAME_QID)
 
 
 def _buscar_ids_wikidata(q: str) -> list[str] | None:
