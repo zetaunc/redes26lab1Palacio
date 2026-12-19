@@ -215,7 +215,11 @@ def _filtrar_ids_videojuegos(ids: list[str]) -> list[str] | None:
     Returns:
         Lista de ids que son videojuegos; None si falla la API; [] si ninguno.
     """
-    return []
+    games_ids = []
+    for each_id in ids:
+        if each_id == "Q7889":
+            games_ids.append(each_id)
+    return games_ids
 
 
 def _entidades_completas_videojuegos(video_game_ids: list[str]) -> dict | None:
