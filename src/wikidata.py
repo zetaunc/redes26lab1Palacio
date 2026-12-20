@@ -104,6 +104,13 @@ def _obtener_labels(qids: list[str]) -> dict[str, str]:
         Dict qid -> valor del label (string).
     """
 
+    data = _request({
+            "action": "wgetentities",
+            "ids": "|".join(ids),
+            "language": "|".join([LANG,"en"])
+        })
+
+
     return {}
 
 
@@ -262,7 +269,19 @@ def _entidades_completas_videojuegos(video_game_ids: list[str]) -> dict | None:
     Returns:
         Dict qid -> entidad; None si falla la API; {} si la lista está vacía.
     """
-    return {}
+    if ids == []:
+        return {}
+
+    data = _request({
+            "action": "wgetentities",
+            "ids": "|".join(ids),
+            "props": "|".join(["labels","descriptions","claims"])
+        })
+
+    if not data or  "entities" not in data: 
+        return None
+
+    return data
 
 
 def _colectar_ref_qids(entities: dict) -> set:
