@@ -107,11 +107,26 @@ def _obtener_labels(qids: list[str]) -> dict[str, str]:
     data = _request({
             "action": "wgetentities",
             "ids": "|".join(ids),
+            "props": "labels",
             "language": "|".join([LANG,"en"])
         })
 
+    if not data or "entities" not in data:
+        return {}
 
-    return {}
+    ret = {}
+    entities = data[("entities")]
+
+    for qid in qids:
+        ent_id_dict = entities.get(qid, {})
+        labels = ent_id_dict.get("labels",{})
+        if ent_id_dict == qid:
+            if LANG in labels:
+                ret[qid]: labels.get(LANG).get("value")
+            elif "en" in labels:            
+                ret[qid]: labels.get("en").get("value")
+   
+    return ret
 
 
 def _claim_value_id(claims: dict, prop: str) -> str:
