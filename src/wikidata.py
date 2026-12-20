@@ -356,7 +356,11 @@ def buscar(q: str) -> list[dict] | None:
         Lista de juegos (dict con id, nombre, genero, etc.); None si falla la API;
         [] si no hay resultados o ninguno es videojuego.
     """
-    return []
+    qids = _buscar_ids_wikidata(q)
+    games_qids = _filtrar_ids_videojuegos(qids)
+    game_entities = _entidades_completas_videojuegos(games_qids)  
+    games =  _mapear_y_guardar_resultados(games_qids,game_entities,_obtener_labels(games_qids))
+    return games
 
 
 def obtener_juego(juego_id: str) -> dict | None:
@@ -369,7 +373,18 @@ def obtener_juego(juego_id: str) -> dict | None:
         Dict del juego (id, nombre, genero, lanzamiento, plataforma, descripcion);
         None si no existe o falla la API.
     """
-    return None
+    if juego_id in CATALOGO_JUEGOS:
+        return CATALOGO_JUEGOS[juego_id]
+    else:
+        data = _request({
+               "action": "wgetentities",
+               "ids": juego_id
+            })
+        if not data or "entities" not in data:
+            return None
+        data = data.json()
+        juego = data.get("entities").get(juego_id)
+    return juego
 
 
 def _obtener_lista_juegos_para_get() -> tuple[list[dict] | None, tuple | None]:
