@@ -103,8 +103,6 @@ def _obtener_labels(qids: list[str]) -> dict[str, str]:
     Returns:
         Dict qid -> valor del label (string).
     """
-    for qid in qids:
-        _request
 
     return {}
 
@@ -206,7 +204,24 @@ def _buscar_ids_wikidata(q: str) -> list[str] | None:
     Returns:
         Lista de Q-ids encontrados; None si falla la API; [] si sin resultados.
     """
-    return []
+    data = _request({
+            "action": "wsearchentities",
+            "search": q,
+            "language": LANG
+        })
+    
+    if not data or "search" not in data:
+        return None
+    
+    search = data["search"]
+    qids = [] 
+
+    for ent in search:
+        qid = search.get("id")
+        if qid != None:
+            qids.append(qid)
+    
+    return qids
 
 
 def _filtrar_ids_videojuegos(ids: list[str]) -> list[str] | None:
@@ -225,7 +240,7 @@ def _filtrar_ids_videojuegos(ids: list[str]) -> list[str] | None:
             "props": "claims"
         })
     
-    if "entities" not in data:
+    if not data or "entities" not in data:
         return None
 
     entities = data["entities"]
