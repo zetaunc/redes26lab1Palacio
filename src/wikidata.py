@@ -107,7 +107,6 @@ def _obtener_labels(qids: list[str]) -> dict[str, str]:
     data = _request({
             "action": "wbgetentities",
             "ids": "|".join(qids),
-            "props": "labels",
             "languages": "|".join([LANG,"en"])
         })
 
@@ -121,13 +120,17 @@ def _obtener_labels(qids: list[str]) -> dict[str, str]:
     for qid in qids:
         entity = entities.get(qid, {})
         labels = entity.get("labels",{})
-        ent_id = entity.get("id")
+        ent_id = entity.get("id",{})
         if ent_id == qid:
             for lang in (LANG, "en"):
                 if lang in labels: 
                     ret[qid] = labels[lang].get("value")
                     break
-   
+                if labels == {}: 
+                    sitelinks = entity.get("sitelinks",{})
+                    if f"{lang}wiki" in sitelinks:
+                        ret[qid] = sitelinks.get(f"{lang}wiki",{}).get("title",{})
+                        break  
     return ret
 
 
@@ -286,12 +289,12 @@ def _entidades_completas_videojuegos(video_game_ids: list[str]) -> dict | None:
     Returns:
         Dict qid -> entidad; None si falla la API; {} si la lista está vacía.
     """
-    if ids == []:
+    if video_game_ids == []:
         return {}
 
     data = _request({
             "action": "wgetentities",
-            "ids": "|".join(ids),
+            "ids": "|".join(video_game_ids),
             "props": "|".join(["labels","descriptions","claims"])
         })
 
@@ -390,12 +393,10 @@ def obtener_juego(juego_id: str) -> dict | None:
         
         entity = data.get("entities").get(juego_id, {})
         claims = entity.get("claims",{})
-        id_genero = _claim_value_id(claims,"P136")
-        id_plataforma = _claim_value_id(claims,"P400")
-        labels_q = [id_genero,id_plataforma]
-
-        labels = (_obtener_labels([id_genero,id_plataforma]))
-        juego_map = _mapear_entidad(entity,_obtener_labels(labels_q))
+        id_genero = _claim_value_id(claims,P_GENRE)
+        id_plataforma = _claim_value_id(claims,P_PLATFORM)
+        labels = (_obtener_labels([id_plataforma,id_genero]))
+        juego_map = _mapear_entidad(entity,labels)
     return juego_map
 
 
