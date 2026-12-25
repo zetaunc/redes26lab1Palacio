@@ -74,7 +74,7 @@ def _request(params: dict) -> dict | None:
 
     except (requests.RequestException,ValueError):
         return None
-    return data
+    return data if isinstance(data,dict) else None
 
 
 def _extraer_fecha(time_value: str) -> str:
@@ -105,11 +105,12 @@ def _obtener_labels(qids: list[str]) -> dict[str, str]:
     """
 
     data = _request({
-            "action": "wgetentities",
-            "ids": "|".join(ids),
+            "action": "wbgetentities",
+            "ids": "|".join(qids),
             "props": "labels",
-            "language": "|".join([LANG,"en"])
+            "languages": "|".join([LANG,"en"])
         })
+
 
     if not data or "entities" not in data:
         return {}
@@ -118,13 +119,14 @@ def _obtener_labels(qids: list[str]) -> dict[str, str]:
     entities = data[("entities")]
 
     for qid in qids:
-        ent_id_dict = entities.get(qid, {})
-        labels = ent_id_dict.get("labels",{})
-        if ent_id_dict == qid:
-            if LANG in labels:
-                ret[qid]: labels.get(LANG).get("value")
-            elif "en" in labels:            
-                ret[qid]: labels.get("en").get("value")
+        entity = entities.get(qid, {})
+        labels = entity.get("labels",{})
+        ent_id = entity.get("id")
+        if ent_id == qid:
+            for lang in (LANG, "en"):
+                if lang in labels: 
+                    ret[qid] = labels[lang].get("value")
+                    break
    
     return ret
 
@@ -373,18 +375,28 @@ def obtener_juego(juego_id: str) -> dict | None:
         Dict del juego (id, nombre, genero, lanzamiento, plataforma, descripcion);
         None si no existe o falla la API.
     """
+    juego_id = juego_id.upper()
     if juego_id in CATALOGO_JUEGOS:
         return CATALOGO_JUEGOS[juego_id]
     else:
         data = _request({
-               "action": "wgetentities",
-               "ids": juego_id
+               "action": "wbgetentities",
+               "ids": juego_id,
+               "languages": LANG
             })
-        if not data or "entities" not in data:
+        
+        if data == None or "entities" not in data: 
             return None
-        data = data.json()
-        juego = data.get("entities").get(juego_id)
-    return juego
+        
+        entity = data.get("entities").get(juego_id, {})
+        claims = entity.get("claims",{})
+        id_genero = _claim_value_id(claims,"P136")
+        id_plataforma = _claim_value_id(claims,"P400")
+        labels_q = [id_genero,id_plataforma]
+
+        labels = (_obtener_labels([id_genero,id_plataforma]))
+        juego_map = _mapear_entidad(entity,_obtener_labels(labels_q))
+    return juego_map
 
 
 def _obtener_lista_juegos_para_get() -> tuple[list[dict] | None, tuple | None]:
@@ -417,6 +429,24 @@ def listar_o_buscar_juegos():
     Returns:
         Response: JSON con lista de juegos y 200; 502 si fuente=wikidata y falla la API.
     """
+    '''
+    args = request.args
+    q = args.get("q")
+    fuente = args.get("local","wikidata")
+    genero = args.get("genero")
+    ordenar = args.get("ordenar")
+    orden = args.get("orden")
+
+    if q != None:
+        buscar(q)
+
+    if fuente == "local":
+
+    respuesta = filtros.filtrar_y_ordenar(respuesta,genero=req["genero"], 
+                                  ordenar=req["ordenar"], 
+                                  orden=req["orden"],
+                                  ordenes_validos=filtros.ORDEN_VALIDOS_LISTA)
+    '''
     return jsonify([])
 
 
@@ -429,6 +459,9 @@ def obtener_juego_endpoint(juego_id: str):
     Returns:
         Response: JSON del juego y 200; 404 si no encontrado o falla la API.
     """
-   
+    
+    juego = obtener_juego(juego_id)
+    if juego == None:
+        return jsonify({"error":"no encontrado"}), 404
 
-    return jsonify({"error": "No implementado"}), 501
+    return jsonify(juego), 200
